@@ -103,9 +103,9 @@ var T = [
 {id:"sip_min", q:"Minimum amount for SIP?", k:["minimum amount","min amount","minimum investment","minimum","minimum sip","min sip","how much sip","sip amount","sip minimum","kitna paisa","kam se kam","how much to start","start with how much","smallest"],
  a:"The minimum SIP depends on the scheme. Many schemes accept SIPs from **₹100 to ₹500 per month**, and some ask for ₹1,000. Pick an amount you can keep paying for years, because SIP works best over the long term.",
  next:["sip_start","sip_stop","sip_stepup"]},
-{id:"sip_start", q:"How do I start a SIP?", k:["start sip","how to start","open sip","begin sip","invest kaise","sip kaise","how to invest","how do i invest","start investing","kyc documents","documents needed","documents required","open account"],
+{id:"sip_start", q:"How do I start a SIP?", k:["start sip","how to start","open sip","begin sip","invest kaise","sip kaise","how to invest","how do i invest","kyc documents","documents needed","documents required","open account"],
  a:"Starting a SIP takes about 4 steps:\n\n• **One-time KYC:** PAN, Aadhaar, a photo, mobile number and email. KYC done once is valid across all mutual funds.\n• **Choose a scheme** that fits your goal and risk level.\n• **Set the amount and date**, and give a bank mandate (auto-debit or UPI AutoPay).\n• **First instalment**, then it runs automatically.\n\nYou can bring your documents to our shop in Mahim West and we will help you complete it.",
- next:["kyc","sip_min","contact"]},
+ next:["kyc","sip_min","contact"], links:[{label:"Start investing",href:"https://cams.co.in/9e8THzmEyyW"}]},
 {id:"sip_stop", q:"Can I stop or pause a SIP?", k:["stop","pause","cancel sip","stop sip","pause sip","cancel sip","skip sip","miss sip","missed sip","sip band","bounce","insufficient balance","sip fail","discontinue sip"],
  a:"Yes. You can **stop a SIP at any time**, and there is no penalty for stopping the SIP itself. Many fund houses also allow you to pause it for a few months.\n\n• If the bank balance is short on the SIP date, the instalment fails and your bank may charge a bounce fee.\n• If several instalments in a row fail (often 3), the fund house can cancel the SIP.\n• If you redeem units early, an **exit load** may apply, depending on the scheme.",
  next:["mf_exit","mf_redeem","sip_start"]},
@@ -242,6 +242,10 @@ var T = [
  a:"Common **exclusions**: cosmetic surgery, self-inflicted injuries, injuries from adventure sports, certain dental and vision care, infertility, and treatments in the waiting period. **OPD** (doctor visits without admission) and **maternity** are covered only in some plans or add-ons. Always read the **list of exclusions** in the policy wording before buying.",
  next:["h_wait","h_room"]},
 
+{id:"invest_now", q:"I want to start investing", k:["start investing","invest now","i want to invest","want to invest","ready to invest","invest online","start my investment","begin investing","open mutual fund account","invest karna","invest karna hai","start now","invest today"],
+ a:"Great decision! You can **start investing online** using our secure link. Keep your **PAN, Aadhaar, bank details and mobile number** ready. If you need help at any step, message Ashok on WhatsApp.\n\nRemember: mutual fund investments are subject to market risks.",
+ next:["kyc","sip_min","contact"], links:[{label:"Start investing",href:"https://cams.co.in/9e8THzmEyyW"}], cta:true},
+
 /* ---------- contact ---------- */
 {id:"contact", q:"Talk to Ashok / visit the shop", k:["contact","address","location","phone","call","whatsapp","visit","talk to","speak to","meet","appointment","number","shop","where are you","office","ashok"],
  a:"Sainath Communication Centre is run by **Ashok Nathani**, an AMFI-registered Mutual Fund Distributor (ARN-8479) and an insurance agent.\n\n**Visit:** "+ADDRESS+"\n\nBring your PAN and Aadhaar if you want to start a SIP.",
@@ -263,6 +267,10 @@ function addUser(text){
 }
 function addBot(t){
   var d = document.createElement("div"); d.className = "msg bot"; d.innerHTML = fmt(t.a);
+  (t.links || []).forEach(function(l){
+    var a = document.createElement("a"); a.className = "cta"; a.target = "_blank"; a.rel = "noopener"; a.href = l.href; a.textContent = l.label + " \u2192";
+    a.style.marginRight = "8px"; d.appendChild(a);
+  });
   if(t.cta){
     if(WHATSAPP){
       var a = document.createElement("a"); a.className = "cta"; a.target = "_blank"; a.rel = "noopener";
