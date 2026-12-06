@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sainath Money Helpdesk</title>
+<style>
+/* Layout: one full-height chat column. Header strip, scrolling message list, chip row, input, disclosure line. */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --ink:#14202e; --muted:#566879; --line:#d9e1e8;
+  --accent:#0b6e6e; --accent-ink:#ffffff; --mark:#e89a0c; --soft:#e3f0ef;
+  --font-head:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d151d; --surface:#16212c; --ink:#e7edf3; --muted:#92a3b4;
+    --line:#263646; --accent:#46bdb7; --accent-ink:#06201f; --mark:#f3b441; --soft:#1a3033; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d151d; --surface:#16212c; --ink:#e7edf3; --muted:#92a3b4; --line:#263646;
+  --accent:#46bdb7; --accent-ink:#06201f; --mark:#f3b441; --soft:#1a3033; color-scheme:dark;
+}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0; display:flex; justify-content:center;
+}
+.app{width:100%; max-width:720px; height:100%; display:flex; flex-direction:column; min-width:0}
+header{display:flex; align-items:center; gap:12px; padding:14px 0 12px; border-bottom:1px solid var(--line)}
+.mark{width:40px; height:40px; border-radius:10px; background:var(--accent); color:var(--accent-ink); display:grid; place-items:center; font-family:var(--font-head); font-weight:800; font-size:18px; flex:none}
+.head-text{min-width:0}
+h1{margin:0; font-family:var(--font-head); font-size:17px; font-weight:800; letter-spacing:-.01em; text-wrap:balance}
+.sub{color:var(--muted); font-size:12.5px}
+#log{flex:1; min-height:0; overflow-y:auto; padding:16px 0; display:flex; flex-direction:column; gap:10px; scroll-behavior:smooth}
+.msg{max-width:88%; padding:10px 13px; border-radius:14px; overflow-wrap:anywhere; animation:in .18s ease-out}
+.bot{align-self:flex-start; background:var(--surface); border:1px solid var(--line); border-top-left-radius:4px}
+.user{align-self:flex-end; background:var(--accent); color:var(--accent-ink); border-top-right-radius:4px}
+.msg strong{font-weight:650}
+.msg .src{display:block; margin-top:8px; font-size:12px; color:var(--muted)}
+.typing{display:inline-flex; gap:4px; align-items:center; height:14px}
+.typing i{width:6px; height:6px; border-radius:50%; background:var(--muted); animation:dot 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes in{from{opacity:0; transform:translateY(4px)}to{opacity:1; transform:none}}
+.chips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; scrollbar-width:thin; flex:none}
+.chip{flex:none; font:inherit; font-size:13.5px; color:var(--accent); background:var(--soft); border:1px solid transparent; border-radius:999px; padding:7px 13px; cursor:pointer; white-space:nowrap}
+.chip:hover{border-color:var(--accent)}
+.chip:focus-visible,.send:focus-visible,#q:focus-visible,.cta:focus-visible{outline:2px solid var(--mark); outline-offset:2px}
+form{display:flex; gap:8px; padding-bottom:8px; flex:none}
+#q{flex:1; min-width:0; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:11px 13px}
+#q::placeholder{color:var(--muted)}
+.send{font:inherit; font-weight:650; color:var(--accent-ink); background:var(--accent); border:0; border-radius:12px; padding:0 18px; cursor:pointer}
+.cta{display:inline-block; margin-top:8px; font-weight:650; color:var(--accent-ink); background:var(--accent); border-radius:10px; padding:8px 13px; text-decoration:none}
+footer{flex:none; font-size:11.5px; color:var(--muted); line-height:1.45; padding:6px 0 max(10px,env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line)}
+footer b{color:var(--ink); font-weight:600}
+@media (prefers-reduced-motion:reduce){.msg{animation:none} .typing i{animation:none; opacity:.6} #log{scroll-behavior:auto}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+
+</head><body>
+<div class="app">
+  <header>
+    <div class="mark" aria-hidden="true">S</div>
+    <div class="head-text">
+      <h1>Sainath Money Helpdesk</h1>
+      <div class="sub">SIP, mutual funds, life insurance and mediclaim, in plain words</div>
+    </div>
+  </header>
+  <div id="log" role="log" aria-live="polite"></div>
+  <div class="chips" id="chips" aria-label="Suggested questions"></div>
+  <form id="f" autocomplete="off">
+    <input id="q" type="text" placeholder="Type your question, e.g. what is SIP?" aria-label="Your question" maxlength="200">
+    <button class="send" type="submit">Ask</button>
+  </form>
+  <footer>
+    <b>General information only, not investment or insurance advice.</b> Mutual fund investments are subject to market risks, read all scheme related documents carefully. Insurance is the subject matter of solicitation. Sainath Communication Centre, Mahim West, Mumbai. AMFI-registered Mutual Fund Distributor, ARN-8479. Agent of ICICI Life Insurance Co Ltd (code 12586) and Bajaj General Insurance Co Ltd (code 10012085).
+  </footer>
+</div>
+
+<script>
+/* Set this to Ashok's WhatsApp number with country code and no plus sign, e.g. "919XXXXXXXXX". Leave empty to hide the button. */
+var WHATSAPP = "";
+var ADDRESS = "577/1, Woodland Apartment, Sonawala Agyary Lane, Mahim West, Mumbai 400016";
+
+var T = [
+/* ---------- menu ---------- */
+{id:"hello", k:["hi","hello","hey","namaste","namaskar","good morning","good evening","help","start","menu"],
+ a:"Namaste! I can answer common questions on **SIP, mutual funds, life insurance and mediclaim (health insurance)**, based on SEBI and IRDAI rules.\n\nPick a topic below or type your question.",
+ next:["cat_sip","cat_mf","cat_life","cat_health","contact"]},
+{id:"cat_sip", q:"SIP questions", k:["sip questions","about sip"],
+ a:"Here are common questions on **SIP**. Tap one:", next:["sip_what","sip_min","sip_start","sip_stop","sip_return","sip_vs_lump","sip_stepup"]},
+{id:"cat_mf", q:"Mutual fund questions", k:["mutual fund questions","about mutual fund"],
+ a:"Here are common questions on **mutual funds**. Tap one:", next:["mf_what","mf_types","mf_risk","mf_safe","mf_tax","mf_elss","mf_exit","mf_redeem","mf_direct","mf_complaint"]},
+{id:"cat_life", q:"Life insurance questions", k:["life insurance questions","about life insurance"],
+ a:"Here are common questions on **life insurance**. Tap one:", next:["term","term_cover","ins_freelook","ins_nominee","ins_lapse","ins_disclose","life_claim","ins_tax","ulip","ins_complaint"]},
+{id:"cat_health", q:"Mediclaim questions", k:["mediclaim questions","about mediclaim","about health insurance"],
+ a:"Here are common questions on **health insurance (mediclaim)**. Tap one:", next:["h_what","h_cashless","h_wait","h_moratorium","h_room","h_port","h_renew","h_80d","h_claim","h_reject","h_topup","h_floater"]},
+
+/* ---------- SIP ---------- */
+{id:"sip_what", q:"What is a SIP?", k:["what is sip","sip meaning","sip kya","sip kya hai","systematic investment","what is a sip","explain sip","sip"],
+ a:"A **SIP (Systematic Investment Plan)** lets you invest a fixed amount in a mutual fund at regular intervals: monthly, weekly or daily. It works a bit like a recurring deposit, but the money goes into a market-linked fund.\n\n• When the market is low you get more units, when it is high you get fewer. This is called **rupee cost averaging**.\n• It builds a saving habit and removes the need to time the market.\n• Returns are **not guaranteed**.",
+ next:["sip_min","sip_start","sip_return"]},
+{id:"sip_min", q:"Minimum amount for SIP?", k:["minimum amount","min amount","minimum investment","minimum","minimum sip","min sip","how much sip","sip amount","sip minimum","kitna paisa","kam se kam","how much to start","start with how much","smallest"],
+ a:"The minimum SIP depends on the scheme. Many schemes accept SIPs from **₹100 to ₹500 per month**, and some ask for ₹1,000. Pick an amount you can keep paying for years, because SIP works best over the long term.",
+ next:["sip_start","sip_stop","sip_stepup"]},
+{id:"sip_start", q:"How do I start a SIP?", k:["start sip","how to start","open sip","begin sip","invest kaise","sip kaise","how to invest","how do i invest","start investing","kyc documents","documents needed","documents required","open account"],
+ a:"Starting a SIP takes about 4 steps:\n\n• **One-time KYC:** PAN, Aadhaar, a photo, mobile number and email. KYC done once is valid across all mutual funds.\n• **Choose a scheme** that fits your goal and risk level.\n• **Set the amount and date**, and give a bank mandate (auto-debit or UPI AutoPay).\n• **First instalment**, then it runs automatically.\n\nYou can bring your documents to our shop in Mahim West and we will help you complete it.",
+ next:["kyc","sip_min","contact"]},
+{id:"sip_stop", q:"Can I stop or pause a SIP?", k:["stop","pause","cancel sip","stop sip","pause sip","cancel sip","skip sip","miss sip","missed sip","sip band","bounce","insufficient balance","sip fail","discontinue sip"],
+ a:"Yes. You can **stop a SIP at any time**, and there is no penalty for stopping the SIP itself. Many fund houses also allow you to pause it for a few months.\n\n• If the bank balance is short on the SIP date, the instalment fails and your bank may charge a bounce fee.\n• If several instalments in a row fail (often 3), the fund house can cancel the SIP.\n• If you redeem units early, an **exit load** may apply, depending on the scheme.",
+ next:["mf_exit","mf_redeem","sip_start"]},
+{id:"sip_return", q:"What return will a SIP give?", k:["sip return","sip returns","sip profit","guaranteed return","guarantee","double my money","how much will i get","how much return","return kitna","fixed return","assured return","12 percent","15 percent","10 percent","safe return"],
+ a:"No one can promise a fixed return on a SIP or any mutual fund. Returns depend on the market and can be **negative, especially over short periods**. Past performance does not guarantee future returns.\n\nSEBI rules do not allow distributors to promise or assure returns. Longer periods (5 years or more) have generally smoothed out market ups and downs, but that is not a guarantee.",
+ next:["mf_risk","mf_safe","sip_vs_lump"]},
+{id:"sip_vs_lump", q:"SIP or lump sum, which is better?", k:["lump sum","lumpsum","sip vs lump","sip or lump","one time investment","one time"],
+ a:"• **SIP:** invest a little regularly. Good if you earn a monthly salary or income, and it spreads your buying across market highs and lows.\n• **Lump sum:** invest a large amount at once. It suits money you already have, but the result depends more on the market level on the day you invest.\n\nWhich is suitable depends on your goal, time period and risk comfort. Please talk to us for a plan made for you.",
+ next:["sip_what","mf_risk","contact"]},
+{id:"sip_stepup", q:"What is a step-up SIP?", k:["step up","stepup","top up sip","increase sip","sip increase"],
+ a:"A **step-up (top-up) SIP** increases your SIP amount automatically at a set interval, for example by 10% every year. It helps your investment grow as your income grows. Many fund houses offer it when you start the SIP.",
+ next:["sip_min","sip_start"]},
+
+/* ---------- Mutual funds ---------- */
+{id:"mf_what", q:"What is a mutual fund?", k:["what is mutual fund","mutual fund meaning","mutual fund kya","what are mutual funds","explain mutual fund","mutual fund","mutual funds","mf kya"],
+ a:"A **mutual fund** collects money from many investors and invests it in shares, bonds or other assets through a professional fund manager. You get **units** of the fund, and the value of each unit is its **NAV (Net Asset Value)**.\n\nMutual funds in India are regulated by **SEBI**. Each scheme has an investment objective and a risk level.",
+ next:["mf_types","mf_risk","mf_nav"]},
+{id:"mf_types", q:"What are the types of mutual funds?", k:["types of mutual fund","type of mutual fund","kinds of mutual fund","equity fund","debt fund","hybrid fund","liquid fund","index fund","categories","fund types","balanced fund"],
+ a:"Main types:\n\n• **Equity funds:** invest mostly in shares. Higher risk, suited for long periods.\n• **Debt funds:** invest in bonds and similar. Generally lower risk than equity, but not risk free.\n• **Hybrid funds:** a mix of equity and debt.\n• **Liquid and overnight funds:** very short-term parking of cash.\n• **Index funds / ETFs:** copy an index such as the Nifty 50.\n• **ELSS:** equity funds with a 3-year lock-in and tax benefit.\n\nSEBI groups schemes into standard categories so you can compare like with like.",
+ next:["mf_risk","mf_elss","mf_nav"]},
+{id:"mf_risk", q:"What is the riskometer?", k:["riskometer","risk o meter","risk level","how risky","risk in mutual fund","risk","risky"],
+ a:"The **riskometer** is a SEBI-mandated meter shown on every scheme. It has 6 levels: **Low, Low to Moderate, Moderate, Moderately High, High and Very High**. It is updated regularly based on what the scheme holds.\n\nAlways check the riskometer before investing, and match it to your time period and comfort with ups and downs.",
+ next:["mf_safe","mf_types","sip_return"]},
+{id:"mf_safe", q:"Is a mutual fund safe?", k:["is mutual fund safe","safe","can i lose money","lose money","loss","sebi regulated","bank fd vs","fd vs mutual fund","fd or mutual fund","market risk","company shut","amc closes"],
+ a:"Mutual funds are **regulated by SEBI** and your investments are kept with a separate custodian and trustees, so they are protected from the fund house's own business problems.\n\nBut they are **not guaranteed**. The value moves with the market, and you can get back less than you invested. That is why every advertisement says: *Mutual fund investments are subject to market risks, read all scheme related documents carefully.*",
+ next:["mf_risk","mf_types","sip_return"]},
+{id:"mf_nav", q:"What is NAV?", k:["nav","net asset value","unit price","cheap nav","low nav","high nav"],
+ a:"**NAV (Net Asset Value)** is the price of one unit of a mutual fund, worked out at the end of each business day after expenses. A fund with a low NAV is **not** cheaper or better than one with a high NAV. What matters is the return percentage, cost and risk, not the NAV number.",
+ next:["mf_what","mf_ter"]},
+{id:"mf_ter", q:"What is the expense ratio?", k:["expense ratio","ter","fund charges","charges","fees","cost of mutual fund","fund fees"],
+ a:"The **expense ratio (TER)** is the yearly fee the fund house charges to run the scheme, shown as a percentage of your investment. It is already deducted from the NAV, so you do not pay it separately. SEBI sets upper limits for it. Lower cost helps long-term returns, but cost is only one factor.",
+ next:["mf_direct","mf_exit"]},
+{id:"mf_direct", q:"Direct plan or regular plan?", k:["direct plan","regular plan","direct vs regular","direct or regular","commission","distributor commission","why regular"],
+ a:"• **Direct plan:** you invest yourself with the fund house. Expense ratio is lower because no distributor commission is paid. You manage everything on your own.\n• **Regular plan:** you invest through a distributor like us. The fund house pays a commission to the distributor from the expense ratio, and in return you get help with KYC, choosing schemes, paperwork, reviews and support.\n\nBoth plans hold the same portfolio. Distributors must disclose their commission on request.",
+ next:["mf_ter","contact"]},
+{id:"mf_exit", q:"What is exit load?", k:["exit load","exit","early withdrawal","withdraw early","lock in","lock-in","lockin"],
+ a:"**Exit load** is a fee charged if you redeem units before a set period. For example, 1% if you redeem within 1 year. It is stated in the scheme document and differs by scheme, and many schemes charge none. Equity funds have no lock-in, except **ELSS (3 years)**.",
+ next:["mf_redeem","sip_stop","mf_elss"]},
+{id:"mf_redeem", q:"How do I redeem and when do I get money?", k:["redeem","redemption","withdraw","sell units","get my money","money back","payout","how long to get money","cut off","cutoff","cut-off","pay out"],
+ a:"You can submit a redemption request through us, the fund house or its online platform. The money is credited to your **registered bank account**, usually in **1 to 3 working days** (liquid funds are often the next working day).\n\nThe NAV applied depends on the cut-off time (usually **3:00 pm** for most equity schemes; liquid and debt funds have different cut-offs). Taxes and any exit load apply.",
+ next:["mf_exit","mf_tax"]},
+{id:"kyc", q:"What is KYC and is it needed?", k:["kyc","know your customer","ckyc","pan","aadhaar","aadhar","kyc pending","kyc status"],
+ a:"**KYC (Know Your Customer)** is mandatory for every mutual fund investor, as required by SEBI. You need PAN, Aadhaar (or another valid address proof), a photo, bank details, and a mobile number and email. It is done **once** and is valid across all fund houses. Investors can also appoint a nominee.",
+ next:["sip_start","mf_nominee"]},
+{id:"mf_nominee", q:"Can I add a nominee?", k:["nominee mutual fund","nomination","add nominee","nominee for mutual fund","nominee folio"],
+ a:"Yes. You can nominate up to **3 persons** for your mutual fund folio and set the share of each. SEBI rules require investors to either give nomination details or formally opt out of nomination. A nominee makes it easier for your family to claim the units if something happens to you.",
+ next:["kyc","ins_nominee"]},
+{id:"mf_tax", q:"How are mutual funds taxed?", k:["mutual funds taxed","mutual fund taxed","funds taxed","fund taxed","taxed","tax on","tax mutual fund","mutual fund tax","capital gain","capital gains","ltcg","stcg","taxation","tax on sip","tax on mutual","tds","tax on profit","income tax"],
+ a:"As per the rules known to us (please **confirm current rates** with a CA, as tax laws change):\n\n• **Equity-oriented funds:** gains on units held **12 months or less** are short term (20%). Gains on units held **more than 12 months** are long term (12.5% on gains above ₹1.25 lakh in a financial year).\n• **Debt funds** bought after 1 April 2023: gains are added to your income and taxed at your **slab rate**.\n• **Each SIP instalment** counts as a separate purchase with its own holding period.\n• IDCW (dividend) is taxed at your slab rate.",
+ next:["mf_elss","mf_redeem","contact"]},
+{id:"mf_elss", q:"What is ELSS and tax saving?", k:["elss","tax saving fund","tax saver","80c","section 80c","save tax","tax saving mutual","tax saving sip"],
+ a:"**ELSS (Equity Linked Savings Scheme)** is an equity mutual fund with a **3-year lock-in**, the shortest among 80C options. Investment up to **₹1.5 lakh a year** can be claimed as a deduction under **Section 80C**, but only if you choose the **old tax regime**. There is no 80C deduction under the new regime.\n\nIt is an equity fund, so returns are not guaranteed.",
+ next:["mf_tax","ins_tax"]},
+{id:"mf_complaint", q:"Where do I complain about a mutual fund?", k:["sebi complaint","sebi grievance","complaint mutual","complaint sebi","scores","sebi scores","smart odr","grievance mutual","fraud mutual","problem with fund","complain"],
+ a:"Step 1: write to the fund house or the distributor. Step 2: if not solved, file a complaint on **SEBI SCORES** (scores.sebi.gov.in). SEBI also has the **Smart ODR** online dispute resolution portal for unresolved complaints. Keep your folio number and proof of your earlier complaint ready.",
+ next:["mf_safe","contact"]},
+{id:"mf_choose", q:"Which fund is best?", k:["best fund","which fund","recommend","suggest fund","top fund","best mutual fund","which mutual fund","good fund","best sip","which sip","should i invest","should i buy","what should i","tips","hot tip","which scheme"],
+ a:"I cannot name a single \"best\" fund, because the right fund depends on **your goal, time period, risk comfort and existing investments**. Any fund that did well in the past may not do well in future.\n\nAshok can sit with you, understand your goal and suggest suitable schemes with their risks and costs explained. That conversation is free.",
+ next:["contact","mf_risk","sip_vs_lump"]},
+
+/* ---------- Life insurance ---------- */
+{id:"term", q:"What is term insurance?", k:["term insurance","term plan","term life","what is term","term policy","pure protection","life insurance","life cover","jeevan bima","bima"],
+ a:"**Term insurance** is the simplest and usually the cheapest life cover. You pay a premium for a fixed term, and if the insured person passes away during the term, the **nominee gets the sum assured**. If you outlive the term, nothing is paid back (unless you choose a return-of-premium variant, which costs more).\n\nIts only job is to protect your family's finances.",
+ next:["term_cover","ins_nominee","life_claim"]},
+{id:"term_cover", q:"How much life cover do I need?", k:["how much cover","how much life cover","sum assured","how much insurance","cover amount","cover kitna","coverage amount","adequate cover"],
+ a:"A common rule of thumb is a cover of **10 to 15 times your annual income**, then adjusted for loans, number of dependents, children's education and existing savings. It is a starting point, not a rule. A proper needs calculation gives a better number.\n\nBuy early: premiums are lower when you are younger and healthy.",
+ next:["term","ins_disclose","contact"]},
+{id:"ins_freelook", q:"What is the free-look period?", k:["free look","freelook","cancel policy","return policy","policy return","cooling off","not satisfied with policy"],
+ a:"After you receive a new policy, you get a **free-look period of 30 days** to read the terms. If you do not agree with them, you can return the policy and get a refund of the premium, after deducting small charges (such as proportionate risk premium, medical exam cost and stamp duty). Send the request in writing or through the insurer's app or website.",
+ next:["ins_complaint","h_what"]},
+{id:"ins_nominee", q:"Why is a nominee important?", k:["nominee","nomination insurance","appointee","beneficiary","nominee change","change nominee"],
+ a:"The **nominee** is the person who receives the money if the policyholder dies. Name them clearly with relationship and share. If the nominee is a minor, also name an **appointee**. You can change the nominee later by informing the insurer. Keep your family aware of your policies and where the documents are.",
+ next:["life_claim","mf_nominee"]},
+{id:"ins_lapse", q:"What if I miss a premium?", k:["lapse","missed premium","miss premium","premium due","grace period life","revive","revival","policy lapsed","premium not paid","late premium"],
+ a:"Life insurance gives a **grace period** to pay a due premium: **30 days** for yearly, half-yearly or quarterly payment and **15 days** for monthly payment. Cover continues during the grace period.\n\nIf the policy lapses, you can usually **revive** it within **5 years** from the first unpaid premium by paying the dues with interest, and sometimes giving fresh health details.",
+ next:["ins_disclose","term"]},
+{id:"ins_disclose", q:"What must I disclose in the proposal?", k:["disclose","disclosure","hide","non disclosure","non-disclosure","smoker","smoking","pre existing life","medical history","false information","wrong information","misstatement","section 45","claim rejected life"],
+ a:"Always give **complete and true information** about age, income, health, habits (smoking, alcohol), occupation and other policies. Wrong or hidden facts are the most common reason for claim disputes.\n\nUnder **Section 45** of the Insurance Act, after **3 years** of the policy being in force, an insurer cannot reject a claim for wrong information unless it can prove fraud. Do not rely on that. Disclose everything from the start.",
+ next:["life_claim","ins_complaint"]},
+{id:"life_claim", q:"How do I make a life insurance claim?", k:["life claim","death claim","claim settlement","claim process life","how to claim life","claim ratio","claim settlement ratio","maturity claim","nominee claim"],
+ a:"Steps for a death claim:\n\n• The nominee **informs the insurer** quickly (call, branch, app or agent).\n• Submit the claim form with the **original policy**, **death certificate**, ID and KYC of the nominee, bank details and any other documents the insurer asks for (for example hospital or police papers, depending on the case).\n• IRDAI rules require the insurer to **settle within 30 days** of receiving all documents. If an investigation is needed, it must be completed within about 90 days.\n\nWe can help your family with the paperwork.",
+ next:["ins_complaint","ins_nominee"]},
+{id:"ins_tax", q:"What are the tax benefits of insurance?", k:["tax benefit of life insurance","life insurance tax","tax benefit","tax benefits","10(10d)","10 10d","insurance tax","tax free maturity","premium deduction","tax saving insurance","tax on insurance"],
+ a:"• **Section 80C:** life insurance premiums are deductible up to **₹1.5 lakh a year** (old regime only), subject to conditions.\n• **Section 10(10D):** the **death benefit** is generally tax-free. Maturity proceeds are tax-free only if conditions are met (such as the premium-to-sum-assured limit and the overall premium limit set for high-premium policies).\n• **Section 80D:** health insurance premiums are deductible, see the mediclaim section.\n\nThe new tax regime does not allow these deductions. Please confirm with your CA.",
+ next:["h_80d","mf_elss"]},
+{id:"ulip", q:"Term, endowment or ULIP?", k:["ulip","endowment","money back","whole life","savings plan","insurance plus investment","investment plan insurance","unit linked","traditional plan","lic policy"],
+ a:"• **Term plan:** pure protection, lowest premium.\n• **Endowment / money-back:** insurance plus savings with lower, fixed-type returns and a high cost for the cover.\n• **ULIP:** insurance plus market-linked investment, with charges and a **5-year lock-in**.\n\nMany planners prefer **term cover for protection** and separate mutual funds for investment, because costs and returns are easier to see. The right mix depends on your needs.",
+ next:["term","mf_what","contact"]},
+{id:"ins_complaint", q:"Where do I complain about an insurer?", k:["insurance complaint","complaint insurance","grievance","ombudsman","bima bharosa","irdai complaint","claim not paid","insurer not responding","complaint insurer","complaint against insurance","delay in claim"],
+ a:"1. Write to the insurer's **grievance officer** (they should respond within about 15 days).\n2. If unsatisfied, file on the IRDAI complaint portal **Bima Bharosa** (bimabharosa.irdai.gov.in) or call the IRDAI helpline **155255 / 1800 4254 732**.\n3. You can then approach the **Insurance Ombudsman** (within one year of the insurer's reply). It is free and does not need a lawyer.\n\nKeep copies of every email and letter.",
+ next:["h_reject","life_claim"]},
+
+/* ---------- Health / mediclaim ---------- */
+{id:"h_what", q:"What is health insurance (mediclaim)?", k:["what is mediclaim","mediclaim","health insurance","health policy","medical insurance","mediclaim kya","health cover","hospital insurance","medical cover"],
+ a:"**Health insurance (mediclaim)** pays hospital expenses when you are admitted, up to your **sum insured**. It typically covers room rent, doctor fees, surgery, medicines, ICU, and costs **before and after** hospitalisation, plus day-care procedures.\n\nIt protects your savings from a big medical bill. Buy early, since waiting periods apply and premiums rise with age. IRDAI rules say there is no maximum age limit to buy health insurance.",
+ next:["h_cashless","h_wait","h_floater"]},
+{id:"h_cashless", q:"Cashless or reimbursement?", k:["cashless","reimbursement","network hospital","cashless claim","cashless time","pre authorisation","pre authorization","discharge time","how fast cashless"],
+ a:"• **Cashless:** at a **network hospital**, the insurer pays the hospital directly. You pay only non-covered items. IRDAI directs insurers to decide on a cashless request **within 1 hour** and the final discharge approval **within 3 hours**.\n• **Reimbursement:** you pay first, then send bills and reports to the insurer to get the money back. Use it at non-network hospitals or in emergencies.\n\nFor planned treatment, inform the insurer in advance.",
+ next:["h_claim","h_reject"]},
+{id:"h_wait", q:"What are waiting periods?", k:["waiting period","pre existing","pre-existing","ped","existing disease","diabetes","bp","blood pressure","initial waiting","30 days waiting","specific illness","covered from when"],
+ a:"Common waiting periods:\n\n• **Initial wait:** typically 30 days from the start of a new policy (accidents are covered).\n• **Pre-existing diseases (PED):** under IRDAI rules the waiting period for PED can be **at most 3 years**.\n• **Specific illnesses** (such as cataract or hernia): usually 1 to 3 years, as listed in the policy.\n\nWaiting periods do not restart when you renew on time. Always declare your existing conditions.",
+ next:["h_moratorium","h_port"]},
+{id:"h_moratorium", q:"What is the moratorium period?", k:["moratorium","5 years","60 months","eight years","8 years","claim after years"],
+ a:"As per IRDAI, after **5 continuous years (60 months)** of a health policy, the insurer **cannot reject a claim** on the ground of non-disclosure or misrepresentation, except for proven fraud and permanent exclusions listed in the policy. It was earlier 8 years. Continuous renewals matter, so do not let the policy lapse.",
+ next:["h_wait","h_renew"]},
+{id:"h_room", q:"What are room rent limit, co-pay and sub-limits?", k:["room rent","room limit","co pay","copay","co-pay","sub limit","sublimit","sub-limit","deductible","proportionate","proportionate deduction","claim cut"],
+ a:"These clauses reduce what the insurer pays, so check them before buying:\n\n• **Room rent limit:** if you take a costlier room than allowed, other charges may be cut **proportionately**.\n• **Co-pay:** you pay a fixed percentage of every claim.\n• **Sub-limits:** a cap on certain treatments or diseases.\n• **Deductible:** you pay the first part of the bill.\n\nPolicies without these clauses cost more, but surprises at claim time are fewer.",
+ next:["h_reject","h_what"]},
+{id:"h_port", q:"Can I switch insurer (portability)?", k:["portability","port","switch insurer","change insurer","change company","shift policy","move policy","port policy","transfer policy"],
+ a:"Yes. **Portability** lets you move your health policy to another insurer **without losing the waiting-period credit** you have already completed (up to your previous sum insured). Apply to the new insurer ideally **30 to 60 days before the renewal date**, and the new insurer must respond within a few days. Do not let the old policy lapse first.",
+ next:["h_wait","h_renew"]},
+{id:"h_renew", q:"What if I miss the renewal date?", k:["renewal","renew","grace period health","missed renewal","policy expired","late renewal","renew late","lapsed health"],
+ a:"Health policies have a **grace period to renew: 30 days** for yearly, half-yearly or quarterly premium and **15 days** for monthly premium. If you renew within it, the policy continues without a break in waiting periods and cumulative benefits, but **claims during the gap are not covered**. After the grace period, the policy lapses and you may lose accumulated benefits.",
+ next:["h_moratorium","h_port"]},
+{id:"h_ncb", q:"What is no-claim bonus?", k:["no claim bonus","ncb","cumulative bonus","bonus health","claim free","restore","restoration","recharge"],
+ a:"A **no-claim bonus** increases your sum insured (often by 5% to 50% a year, up to a limit) if you did not claim in the previous year, usually **without raising the premium**. **Restoration** refills your sum insured if you use it up in a year. Features differ by plan, so compare them.",
+ next:["h_what","h_topup"]},
+{id:"h_80d", q:"Tax benefit on health insurance?", k:["80d tax benefit","80d","80d tax","80d health","tax health insurance","health insurance tax","section 80d","tax benefit mediclaim","deduction health","preventive checkup"],
+ a:"Under **Section 80D** (old tax regime only):\n\n• Up to **₹25,000** for self, spouse and children (₹50,000 if you are a senior citizen).\n• An additional **₹25,000** for parents (₹50,000 if parents are senior citizens).\n• Preventive health check-up up to **₹5,000** is included within these limits.\n• Premium must be paid by a mode other than cash.\n\nPlease confirm with your CA for your situation.",
+ next:["ins_tax","h_what"]},
+{id:"h_claim", q:"How do I file a health claim?", k:["health claim","claim process","how to claim","file claim","claim documents","hospital claim","claim form","intimate","intimation","hospitalised","hospitalization","admitted"],
+ a:"• **Inform the insurer or TPA** before a planned admission, or within 24 hours in an emergency.\n• At a network hospital, show your **health card or policy number** and ID for cashless approval.\n• For reimbursement, send the claim form, **bills, discharge summary, investigation reports, prescriptions and ID** within the time in your policy.\n• Insurers must settle within **30 days** of getting all documents, and pay interest if they delay.\n\nPre and post-hospitalisation expenses are usually covered for a fixed number of days.",
+ next:["h_cashless","h_reject"]},
+{id:"h_reject", q:"My claim was rejected. What now?", k:["claim rejected","claim reject","rejected","repudiated","claim denied","not covered","claim partly paid","short payment","deduction in claim","claim settlement problem"],
+ a:"Do not panic.\n\n• Ask the insurer for the **rejection reason in writing**.\n• Reply with missing documents or a clarification, and file a **grievance** with the insurer.\n• If it is still unresolved, use **Bima Bharosa** (IRDAI) and then the **Insurance Ombudsman**.\n\nMany rejections are due to missing papers, waiting periods, exclusions or non-disclosure. If you bought through us, contact us and we will help you with the follow-up.",
+ next:["ins_complaint","h_wait","contact"]},
+{id:"h_topup", q:"What is a top-up or super top-up?", k:["top up","topup","super top up","super topup","increase cover","more cover","low sum insured","extra cover","enhance"],
+ a:"A **top-up** or **super top-up** gives a big extra cover at a low premium that starts working **after your claim crosses a deductible** (for example ₹5 lakh). It is a cost-effective way to raise total cover, because medical costs keep rising. A super top-up counts all claims in the year together, while a normal top-up looks at each claim separately.",
+ next:["h_what","h_floater"]},
+{id:"h_floater", q:"Family floater or individual plans?", k:["floater","family floater","individual plan","family plan","cover family","parents policy","separate policy for parents","senior citizen policy","parents insurance"],
+ a:"• **Family floater:** one sum insured shared by the whole family. Premium is usually lower, but one big claim can use up the cover for everyone.\n• **Individual policy:** each person has their own cover. It costs more, but it protects each person fully.\n\nTip: **parents are best insured separately**, since their premium and claim risk are higher and they should not push up your family's premium.",
+ next:["h_topup","h_what"]},
+{id:"h_exclusions", q:"What is not covered?", k:["exclusion","exclusions","not covered","what is not covered","cosmetic","dental","opd","maternity","covid","ayush"],
+ a:"Common **exclusions**: cosmetic surgery, self-inflicted injuries, injuries from adventure sports, certain dental and vision care, infertility, and treatments in the waiting period. **OPD** (doctor visits without admission) and **maternity** are covered only in some plans or add-ons. Always read the **list of exclusions** in the policy wording before buying.",
+ next:["h_wait","h_room"]},
+
+/* ---------- contact ---------- */
+{id:"contact", q:"Talk to Ashok / visit the shop", k:["contact","address","location","phone","call","whatsapp","visit","talk to","speak to","meet","appointment","number","shop","where are you","office","ashok"],
+ a:"Sainath Communication Centre is run by **Ashok Nathani**, an AMFI-registered Mutual Fund Distributor (ARN-8479) and an insurance agent.\n\n**Visit:** "+ADDRESS+"\n\nBring your PAN and Aadhaar if you want to start a SIP.",
+ next:["cat_sip","cat_life","cat_health"], cta:true}
+];
+
+var byId = {}; T.forEach(function(t){ byId[t.id] = t; });
+var log = document.getElementById("log"), chips = document.getElementById("chips"),
+    form = document.getElementById("f"), input = document.getElementById("q");
+
+function norm(s){ return " " + s.toLowerCase().replace(/[^a-z0-9()ऀ-ॿ ]+/g," ").replace(/\s+/g," ").trim() + " "; }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmt(s){
+  return esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/\n/g,"<br>");
+}
+function scroll(){ log.scrollTop = log.scrollHeight; }
+function addUser(text){
+  var d = document.createElement("div"); d.className = "msg user"; d.textContent = text; log.appendChild(d); scroll();
+}
+function addBot(t){
+  var d = document.createElement("div"); d.className = "msg bot"; d.innerHTML = fmt(t.a);
+  if(t.cta){
+    if(WHATSAPP){
+      var a = document.createElement("a"); a.className = "cta"; a.target = "_blank"; a.rel = "noopener";
+      a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hello Ashok, I have a question about investments / insurance.");
+      a.textContent = "Chat on WhatsApp"; d.appendChild(a);
+    }
+  }
+  log.appendChild(d); scroll();
+}
+function showChips(ids){
+  chips.innerHTML = "";
+  (ids || []).forEach(function(id){
+    var t = byId[id]; if(!t) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = t.q || id;
+    b.addEventListener("click", function(){ ask(t.q, id); });
+    chips.appendChild(b);
+  });
+  chips.scrollLeft = 0;
+}
+function find(q){
+  var n = norm(q), best = null, bestScore = 0;
+  T.forEach(function(t){
+    var s = 0;
+    t.k.forEach(function(kw){
+      var k = " " + kw.toLowerCase() + (kw.length <= 3 ? " " : "");
+      if(n.indexOf(k) !== -1) s += kw.length * (kw.indexOf(" ") !== -1 ? 2 : 1);
+    });
+    if(s > bestScore){ bestScore = s; best = t; }
+  });
+  return best;
+}
+function ask(text, forcedId){
+  text = text.trim(); if(!text) return;
+  addUser(text); chips.innerHTML = "";
+  var typing = document.createElement("div"); typing.className = "msg bot";
+  typing.innerHTML = '<span class="typing" aria-label="typing"><i></i><i></i><i></i></span>';
+  log.appendChild(typing); scroll();
+  var t = forcedId ? byId[forcedId] : find(text);
+  setTimeout(function(){
+    log.removeChild(typing);
+    if(t){ addBot(t); showChips(t.next); }
+    else {
+      addBot({a:"I am not sure about that one. I can help with **SIP, mutual funds, life insurance and mediclaim**. Try a short question like *what is SIP?* or *what is waiting period?*, or pick a topic. For anything specific to you, please talk to Ashok directly."});
+      showChips(["cat_sip","cat_mf","cat_life","cat_health","contact"]);
+    }
+  }, 380);
+}
+form.addEventListener("submit", function(e){ e.preventDefault(); var v = input.value; input.value = ""; ask(v); });
+
+addBot(byId.hello); showChips(byId.hello.next);
+</script>
+
+</body></html>
