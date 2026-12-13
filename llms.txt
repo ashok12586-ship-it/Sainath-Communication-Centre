@@ -1,0 +1,25 @@
+# Sainath Communication Centre
+
+> Financial, insurance, documentation and telecom services shop in Mahim West, Mumbai, India. Ashok Parmanand Nathani is an AMFI-registered Mutual Fund Distributor (ARN-8479).
+
+Mutual fund investments are subject to market risks. Read all scheme related documents carefully before investing. Confirm current rates and terms with the business.
+
+## Contact
+
+- Address: 577/1, Woodland Apartment, Sonawala Agyary Lane, Mahim West, Mumbai 400016
+- Phone: +91 98929 52996, +91 79779 00685
+- Email: ashok12586@gmail.com
+- [Book an appointment on WhatsApp](https://wa.me/919892952996?text=BOOK)
+
+## Services
+
+- Investments: mutual funds, SIP, Portfolio Management Services
+- Insurance: life insurance, health insurance and mediclaim, two-wheeler and four-wheeler insurance, personal accident, property, travel, cyber and group insurance
+- Money: bank money transfer (IMPS), AEPS cash withdrawal, Western Union
+- Documents: PAN card services, Udyam registration, Jeevan Pramaan certificates
+- Telecom: Airtel, Vi and Jio SIM cards, Tata Play Fibre and Jio Fibre, mobile accessories, TV and AC remotes
+
+## Pages
+
+- [Home](https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/): services, contact details and directions
+- [Chatbot](https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/chatbot-standalone.html): website chatbot
