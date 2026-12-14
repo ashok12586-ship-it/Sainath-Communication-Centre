@@ -50,6 +50,10 @@ form{display:flex; gap:8px; padding-bottom:8px; flex:none}
 #q{flex:1; min-width:0; font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:11px 13px}
 #q::placeholder{color:var(--muted)}
 .send{font:inherit; font-weight:650; color:var(--accent-ink); background:var(--accent); border:0; border-radius:12px; padding:0 18px; cursor:pointer}
+.talk{display:flex; align-items:center; gap:6px; font:inherit; font-weight:650; color:var(--accent); background:var(--surface); border:2px solid var(--accent); border-radius:12px; padding:0 13px; cursor:pointer}
+.talk[hidden]{display:none}
+.talk.on{background:#c62828; border-color:#c62828; color:#fff}
+.talk:focus-visible{outline:2px solid var(--mark); outline-offset:2px}
 .cta{display:inline-block; margin-top:8px; font-weight:650; color:var(--accent-ink); background:var(--accent); border-radius:10px; padding:8px 13px; text-decoration:none}
 footer{flex:none; font-size:11.5px; color:var(--muted); line-height:1.45; padding:6px 0 max(10px,env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line)}
 footer b{color:var(--ink); font-weight:600}
@@ -70,10 +74,11 @@ footer b{color:var(--ink); font-weight:600}
   <div class="chips" id="chips" aria-label="Suggested questions"></div>
   <form id="f" autocomplete="off">
     <input id="q" type="text" placeholder="Type your question, e.g. what is SIP?" aria-label="Your question" maxlength="200">
+    <button class="talk" id="talk" type="button" hidden aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="talktext">Talk</span></button>
     <button class="send" type="submit">Ask</button>
   </form>
   <footer>
-    <b>General information only, not investment or insurance advice.</b> Mutual fund investments are subject to market risks, read all scheme related documents carefully. Insurance is the subject matter of solicitation. Sainath Communication Centre, Mahim West, Mumbai. AMFI-registered Mutual Fund Distributor, ARN-8479. Agent of ICICI Life Insurance Co Ltd (code 12586) and Bajaj General Insurance Co Ltd (code 10012085).
+    <b>General information only, not investment or insurance advice.</b> Mutual fund investments are subject to market risks, read all scheme related documents carefully. Insurance is the subject matter of solicitation. Sainath Communication Centre, Mahim West, Mumbai. AMFI-registered Mutual Fund Distributor, ARN-8479. Agent of ICICI Life Insurance Co Ltd (code 12586) and Bajaj General Insurance Co Ltd (code 10012085). The Talk button uses your browser's speech service to hear your voice.
   </footer>
 </div>
 
@@ -302,7 +307,8 @@ function find(q){
   });
   return best;
 }
-function ask(text, forcedId){
+function ask(text, forcedId, spoken){
+  hush();
   text = text.trim(); if(!text) return;
   addUser(text); chips.innerHTML = "";
   var typing = document.createElement("div"); typing.className = "msg bot";
@@ -311,13 +317,52 @@ function ask(text, forcedId){
   var t = forcedId ? byId[forcedId] : find(text);
   setTimeout(function(){
     log.removeChild(typing);
-    if(t){ addBot(t); showChips(t.next); }
+    if(t){ addBot(t); showChips(t.next); if(spoken) say(t.a); }
     else {
       addBot({a:"I am not sure about that one. I can help with **SIP, mutual funds, life insurance and mediclaim**. Try a short question like *what is SIP?* or *what is waiting period?*, or pick a topic. For anything specific to you, please talk to Ashok directly."});
       showChips(["cat_sip","cat_mf","cat_life","cat_health","contact"]);
+      if(spoken) say("I am not sure about that one. Please try a short question, such as, what is SIP, or talk to Ashok directly.");
     }
   }, 380);
 }
+/* ---------- voice ---------- */
+var talk = document.getElementById("talk"), talkText = document.getElementById("talktext");
+var Rec = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, speaking = false;
+function label(text, on){ talkText.textContent = text; talk.classList.toggle("on", !!on); talk.setAttribute("aria-pressed", on ? "true" : "false"); }
+function hush(){ speaking = false; if(window.speechSynthesis) window.speechSynthesis.cancel(); if(!rec) label("Talk"); }
+function say(answer){
+  if(!window.speechSynthesis) return;
+  var text = answer.replace(/[*\u2022]/g,"").replace(/\u20b9\s?([\d,.]+)/g,"$1 rupees");
+  var parts = text.split(/\n+|(?<=[.?!:])\s+/).filter(function(s){ return s.trim(); });
+  speaking = true; label("Stop", true);
+  parts.forEach(function(s, i){
+    var u = new SpeechSynthesisUtterance(s); u.lang = "en-IN";
+    if(i === parts.length - 1) u.onend = u.onerror = function(){ if(speaking){ speaking = false; label("Talk"); } };
+    window.speechSynthesis.speak(u);
+  });
+}
+function listen(){
+  var r = new Rec(), heard = "", problem = "";
+  r.lang = "en-IN"; r.interimResults = true; r.maxAlternatives = 1;
+  r.onresult = function(e){ heard = Array.prototype.map.call(e.results, function(x){ return x[0].transcript; }).join(""); input.value = heard; };
+  r.onerror = function(e){ problem = e.error; };
+  r.onend = function(){
+    rec = null; label("Talk");
+    if(heard.trim()){ input.value = ""; ask(heard.replace(/\bs[. ]*i[. ]*p\b\.?/gi,"SIP"), null, true); return; }
+    if(problem === "not-allowed" || problem === "service-not-allowed") addBot({a:"I could not use the microphone. Please allow microphone access for this page, or type your question."});
+    else if(problem !== "aborted") addBot({a:"I did not hear anything. Tap **Talk** and speak your question, or type it."});
+  };
+  try { r.start(); rec = r; label("Listening", true); } catch(err) { addBot({a:"Voice could not start. Please type your question."}); }
+}
+if(Rec){
+  talk.hidden = false;
+  talk.addEventListener("click", function(){
+    if(rec){ rec.stop(); return; }
+    if(speaking){ hush(); return; }
+    hush(); listen();
+  });
+}
+
 form.addEventListener("submit", function(e){ e.preventDefault(); var v = input.value; input.value = ""; ask(v); });
 
 addBot(byId.hello); showChips(byId.hello.next);
