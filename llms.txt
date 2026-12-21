@@ -22,7 +22,7 @@ Mutual fund investments are subject to market risks. Read all scheme related doc
 ## Pages
 
 - [Home](https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/): services, contact details and directions
-- [Chatbot](https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/chatbot-standalone.html): website chatbot
+- [Ask Me chatbot](https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/chatbot-standalone.html): website chatbot (Ask Me)
 
 ## Crawlers
 
