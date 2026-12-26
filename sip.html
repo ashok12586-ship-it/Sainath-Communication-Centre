@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start a Mutual Fund SIP | Sainath Communication Centre</title>
+<meta name="description" content="Start a mutual fund SIP from Rs 500 with help from Sainath Communication Centre, Mahim West, Mumbai. AMFI Registered Mutual Fund Distributor, ARN-8479.">
+<style>
+:root{--navy:#0f2547;--orange:#c2410c;--bg:#f7f9fb;--line:#dde2ea;--soft:#465067}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.55 system-ui,sans-serif;color:var(--navy);background:var(--bg)}
+a{color:var(--navy)}
+.w{max-width:1100px;margin:auto;padding:0 20px}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-block:14px;align-items:center}
+header a{text-decoration:none;font-weight:700}
+header small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+header span{font-size:14px;color:var(--soft)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px;padding-block:40px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.15;margin:0 0 16px}
+h2{margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+label{display:block;font-weight:600;font-size:15px;margin-top:12px}
+input,select{width:100%;min-height:48px;margin-top:4px;padding:8px 12px;font:inherit;border:1px solid #b7c0cf;border-radius:8px;background:#fff;color:inherit}
+.btn{display:inline-block;min-height:48px;padding:12px 20px;border:0;border-radius:8px;background:var(--orange);color:#fff;font:600 18px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+form .btn{width:100%;margin-top:18px}
+.hp{position:absolute;left:-9999px}
+#msg{margin:12px 0 0;font-weight:600}
+.note{font-size:14px;color:var(--soft)}
+section{padding-block:32px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+ul.funds{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none}
+ul.funds li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+footer{background:var(--navy);color:#fff;padding-block:28px;font-size:15px}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="index.html">Sainath Communication Centre<small>Insurance Investment Documentation</small></a><span>Ashok Parmanand Nathani &bull; AMFI Registered Mutual Fund Distributor &bull; ARN-8479</span></div></header>
+<main class="w">
+<div class="hero">
+<div>
+<h1>Start your SIP from &#8377;500</h1>
+<p>Help with starting a mutual fund Systematic Investment Plan (SIP) in Mahim West, Mumbai, including KYC and paperwork.</p>
+<p><a class="btn" href="https://wa.me/919892952996?text=I%20want%20to%20start%20a%20SIP">Chat on WhatsApp</a></p>
+</div>
+<div class="card">
+<h2>Request a call back</h2>
+<form id="f">
+<label>Name<input name="name" required maxlength="60" autocomplete="name"></label>
+<label>Mobile number<input name="phone" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number" autocomplete="tel-national"></label>
+<label>Monthly amount (&#8377;)<input name="amount" type="number" required min="500" step="1" value="500"></label>
+<label>Goal<select name="goal"><option>Child's education</option><option>Retirement</option><option>House</option><option>Wealth creation</option></select></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn">Request a call back</button>
+<p id="msg" role="status"></p>
+<p class="note">By sending this form you agree that we may call or message you about your enquiry.</p>
+</form>
+</div>
+</div>
+<section><h2>How it works</h2><div class="steps">
+<div class="card"><strong>1. Talk to us</strong><p>Tell us your goal, time period and monthly amount.</p></div>
+<div class="card"><strong>2. Complete KYC</strong><p>We guide you through KYC and the bank mandate.</p></div>
+<div class="card"><strong>3. Start your SIP</strong><p>Your monthly instalments begin.</p></div>
+</div></section>
+<section><h2>Fund houses</h2><ul class="funds"><li>Aditya Birla Sun Life</li><li>Bajaj Finserv</li><li>DSP</li><li>HDFC</li><li>ICICI Prudential</li><li>Nippon India</li><li>Tata</li></ul><p><a href="index.html#disclosures">Fund house disclosures</a></p></section>
+</main>
+<footer><div class="w"><p>577/1, Woodland Apartment, Sonawala Agyary Lane, Mahim West, Mumbai 400016<br><a href="tel:+919892952996">+91 98929 52996</a></p><p>Ashok Parmanand Nathani | AMFI Registered Mutual Fund Distributor | ARN-8479<br>Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</p><p>&copy; 2026 Sainath Communication Centre</p></div></footer>
+<script>
+const URL_ = "https://script.google.com/macros/s/AKfycbzC7Rdldl-TEk5G3DOcCUHmxbvWaXToBdKmBX1Eh2CCnzMOu5v-kbpvqH1oB7_xxgPdBw/exec";
+const f = document.getElementById('f'), msg = document.getElementById('msg');
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  d.form = 'website';
+  const button = f.querySelector('button');
+  button.disabled = true;
+  msg.textContent = 'Sending...';
+  try {
+    const r = await fetch(URL_, {method: 'POST', body: JSON.stringify(d)});
+    if ((await r.text()).trim() !== 'ok') throw new Error('not saved');
+    msg.textContent = 'Thank you. We will call you on this number.';
+    f.reset();
+  } catch (err) {
+    const text = encodeURIComponent('I want to start a SIP. Name: ' + d.name + ', Mobile: ' + d.phone + ', Monthly: Rs ' + d.amount + ', Goal: ' + d.goal);
+    msg.innerHTML = 'Sorry, the form could not be sent. <a href="https://wa.me/919892952996?text=' + text + '">Send it on WhatsApp instead</a>.';
+  }
+  button.disabled = false;
+});
+</script>
+</body>
+</html>
