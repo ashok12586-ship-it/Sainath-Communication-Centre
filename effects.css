@@ -1,0 +1,36 @@
+/* 1 Growing card */
+article { transition:transform .3s ease, box-shadow .3s ease; }
+article:hover, article:active { transform:translateY(-3px) scale(1.025); box-shadow:0 14px 34px #0002; }
+/* 2 Shrinking headline */
+.intro h1 { transform:scale(var(--shrink,1)); transform-origin:left top; }
+/* 3 Drawn underline */
+h2::after { content:''; display:block; width:90px; height:4px; margin-top:10px; border-radius:4px; background:var(--mark); transform:scaleX(0); transform-origin:left; transition:transform .8s ease .15s; }
+h2.drawn::after { transform:scaleX(1); }
+.motto h2::after { margin-inline:auto; background:#ffcf6b; transform-origin:center; }
+/* 4 Button to tick */
+.btn.ticked { background:#0b6e4f !important; color:#fff !important; animation:pop .4s ease; }
+@keyframes pop { 50% { transform:scale(1.08); } }
+/* 5 Gallery stretch */
+button.ph { overflow:hidden; }
+.ph img { transition:transform .45s ease; }
+.ph:hover img, .ph:focus-visible img, .ph:active img { transform:scale(1.07,1.03); }
+/* 6 Soft shake */
+.shake { animation:shake .45s ease; border-color:#b3141b !important; }
+@keyframes shake { 20%,60% { transform:translateX(-7px); } 40%,80% { transform:translateX(7px); } }
+/* 7 Tab glide */
+.top .menu { position:relative; }
+.glide { position:absolute; left:0; bottom:0; height:3px; width:0; border-radius:3px; background:var(--mark); transition:transform .35s ease, width .35s ease; pointer-events:none; }
+/* 8 Grey shapes */
+img.skel { background:linear-gradient(100deg,#e6e6ea 30%,#f6f6f8 50%,#e6e6ea 70%) 0 0/200% 100%; animation:shimmer 1.2s linear infinite; min-height:40px; }
+@keyframes shimmer { to { background-position:-200% 0; } }
+/* 9 Page slide */
+main.slide { animation:slide .45s ease; }
+@keyframes slide { from { opacity:0; transform:translateX(40px); } }
+/* 10 Curtain */
+.curtain { position:fixed; inset:0; z-index:100; display:grid; place-items:center; background:#3a1124; color:#ffcf6b; font:800 1.8rem var(--d); text-align:center; pointer-events:none; animation:lift 1.3s .35s cubic-bezier(.7,0,.2,1) forwards; }
+@keyframes lift { to { transform:translateY(-101%); visibility:hidden; } }
+@media (prefers-reduced-motion:reduce) {
+  *, *::after { animation:none !important; transition:none !important; }
+  .curtain { display:none; }
+  .intro h1 { transform:none; }
+}
