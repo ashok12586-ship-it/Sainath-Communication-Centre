@@ -105,6 +105,7 @@ nav .w.top{max-width:1180px;display:flex;flex-wrap:wrap;gap:10px 16px;padding-bl
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["FinancialService", "LocalBusiness"], "@id": "https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/#business", "name": "Sainath Communication Centre", "url": "https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/", "image": "https://ashok12586-ship-it.github.io/Sainath-Communication-Centre/og-image.jpg", "description": "Insurance, mutual funds and SIP, PAN card, money transfer and telecom services in Mahim West, Mumbai. AMFI Registered Mutual Fund Distributor, ARN-8479.", "telephone": "+91-98929-52996", "address": {"@type": "PostalAddress", "streetAddress": "577/1, Woodland Apartment, Sonawala Agyary Lane, Mahim West", "addressLocality": "Mumbai", "addressRegion": "Maharashtra", "postalCode": "400016", "addressCountry": "IN"}, "areaServed": ["Mahim", "Dadar", "Matunga", "Bandra", "Mumbai"], "founder": {"@type": "Person", "name": "Ashok Parmanand Nathani", "jobTitle": "AMFI Registered Mutual Fund Distributor (ARN-8479)"}, "knowsAbout": ["Mutual funds", "SIP", "Life insurance", "Health insurance", "Motor insurance", "PAN card", "Money transfer", "Telecom services"], "sameAs": ["https://www.instagram.com/sainath_communication_centre/"]}</script>
 <style>.logo img,.top .logo img{width:auto;height:60px;border:0;border-radius:0;object-fit:contain;background:#fff}</style>
+<link rel="stylesheet" href="lib/lenis.css">
 </head>
 <body>
 <nav><div class="w top"><a class="logo" href="#home"><img src="logo.jpg" width="715" height="543" alt="Sainath Communication Centre logo"><span>Sainath<small>Communication Centre</small></span></a><a class="btn callnow" href="tel:+919892952996">Call 98929 52996</a><div class="menu"><a href="#invest">Insurance</a><a href="sip.html">Start a SIP</a><a href="#team">Advisory Board</a><a href="#feedback">Feedback</a><a href="#newsletter">News Letter</a><a href="#faq">Knowledge Quest</a><a href="chatbot-standalone.html"><img class="askgif" src="ask-ashok.jpg" width="22" height="22" alt="" aria-hidden="true">Ask Ashok</a><a href="#blog">Blog</a><a href="#videos">Videos</a></div></div></nav>
@@ -159,7 +160,7 @@ Query: ${v('q2')}`)});
 document.getElementById('g4').addEventListener('input',()=>{document.getElementById('wa4').href='https://wa.me/919892952996?text='+encodeURIComponent('Please add me to your newsletter. Email: '+document.getElementById('em4').value)});
 </script>
 <script>
-function route(){const h=location.hash.slice(1),pages=['team','feedback','newsletter','faq','blog','videos','disclosures'];pages.forEach(p=>document.body.classList.toggle('page-'+p,h===p));if(pages.includes(h))scrollTo(0,0);else if(h){const t=document.getElementById(h);if(t)t.scrollIntoView()}}
+function route(){const h=location.hash.slice(1),pages=['team','feedback','newsletter','faq','blog','videos','disclosures'];pages.forEach(p=>document.body.classList.toggle('page-'+p,h===p));const l=window.lenis;if(l)l.resize();if(pages.includes(h)){l?l.scrollTo(0,{immediate:true}):scrollTo(0,0)}else if(h){const t=document.getElementById(h);if(t){l?l.scrollTo(t):t.scrollIntoView()}}}
 addEventListener('hashchange',route);route();
 </script>
 <script>
@@ -167,5 +168,8 @@ document.querySelectorAll('.ph').forEach(b=>b.addEventListener('click',()=>{cons
 const g=i=>document.getElementById(i);g('f').addEventListener('input',()=>{g('wa').href='https://wa.me/919892952996?text='+encodeURIComponent(`Name: ${g('n').value}\nMobile: ${g('m').value}\nQuestion: ${g('t').value}`)});
 </script>
 <script src="effects.js"></script>
+<script src="lib/lenis.min.js"></script>
+<script src="lib/gsap.min.js"></script>
+<script src="smooth.js"></script>
 </body>
 </html>
