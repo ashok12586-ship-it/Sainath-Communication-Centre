@@ -13,7 +13,7 @@ Mutual fund investments are subject to market risks. Read all scheme related doc
 
 ## Services
 
-- Investments: mutual funds, SIP, Portfolio Management Services
+- Investments: mutual funds, SIP
 - Insurance: life insurance, health insurance and mediclaim, two-wheeler and four-wheeler insurance, personal accident, property, travel, cyber and group insurance
 - Money: bank money transfer (IMPS), AEPS cash withdrawal, Western Union
 - Documents: PAN card services, Udyam registration, Jeevan Pramaan certificates
